@@ -61,17 +61,18 @@ def main():
     # 6. Train baseline model
     print("\n--- Training baseline Decision Tree...")
     baseline_model = train_baseline_model(X_train, y_train)
-
+    
     # 7. Evaluate baseline model
-    print("\n--- Tuning hyperparameters...")
+    print("\n--- Evaluating baseline model...")
     evaluate_model(baseline_model, X_valid, y_valid)
-
+   
     # 8. Tune hyperparameters
+    print("\n--- Tuning hyperparameters...")
     results_df = tune_decision_tree(X, y)
-
-    # 9. Train final model using all training data
+    
+    # 9. Train final model using the best hyperparameters
     print("\n--- Training final Decision Tree...")
-    final_model = train_final_model(X, y)
+    final_model = train_final_model(X, y, results_df)
 
     # 10. Generate test predictions
     print("\n--- Making predictions...")
