@@ -13,6 +13,7 @@ def create_preprocessor(X):
     Create preprocessing pipelines for numerical
     and categorical features.
     """
+
     numeric_features = X.select_dtypes(
         include=["number"]
     ).columns
@@ -38,11 +39,36 @@ def create_preprocessor(X):
     return preprocessor
 
 
+def train_baseline_model(X_train, y_train):
+    """
+    Train the baseline Decision Tree model.
+    Matches the initial model in the notebook.
+    """
+
+    preprocessor = create_preprocessor(X_train)
+
+    model = Pipeline([
+        ("preprocessor", preprocessor),
+        ("classifier", DecisionTreeClassifier(
+            criterion="gini",
+            max_depth=10,
+            min_samples_split=10,
+            min_samples_leaf=5,
+            random_state=42
+        ))
+    ])
+
+    model.fit(X_train, y_train)
+
+    return model
+
+
 def tune_decision_tree(X, y):
     """
-    Find the best Decision Tree hyperparameters
+    Search for the best Decision Tree hyperparameters
     using validation ROC-AUC.
     """
+
     X_train, X_valid, y_train, y_valid = train_test_split(
         X,
         y,
@@ -61,7 +87,10 @@ def tune_decision_tree(X, y):
 
     results = []
 
+    from sklearn.metrics import roc_auc_score
+
     for params in ParameterGrid(param_grid):
+
         model = Pipeline([
             ("preprocessor", preprocessor),
             ("classifier", DecisionTreeClassifier(
@@ -73,9 +102,8 @@ def tune_decision_tree(X, y):
 
         model.fit(X_train, y_train)
 
-        from sklearn.metrics import roc_auc_score
-
         predictions = model.predict_proba(X_valid)[:, 1]
+
         score = roc_auc_score(y_valid, predictions)
 
         results.append({
@@ -85,7 +113,10 @@ def tune_decision_tree(X, y):
 
     results_df = (
         pd.DataFrame(results)
-        .sort_values("ROC_AUC", ascending=False)
+        .sort_values(
+            by="ROC_AUC",
+            ascending=False
+        )
         .reset_index(drop=True)
     )
 
@@ -97,9 +128,10 @@ def tune_decision_tree(X, y):
 
 def train_final_model(X, y):
     """
-    Train the final Decision Tree model using
-    the selected hyperparameters.
+    Train the final Decision Tree model
+    using the selected hyperparameters.
     """
+
     preprocessor = create_preprocessor(X)
 
     model = Pipeline([
