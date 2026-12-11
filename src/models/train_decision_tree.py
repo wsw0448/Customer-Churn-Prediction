@@ -77,7 +77,7 @@ def tune_decision_tree(X, y):
         stratify=y
     )
 
-    preprocessor = create_preprocessor(X)
+    preprocessor = create_preprocessor(X_train)
 
     param_grid = {
         "max_depth": [5, 7, 10, 15, 20, None],
