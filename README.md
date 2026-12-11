@@ -107,19 +107,31 @@ The submission file contains:
 Customer-Churn-Prediction/
 │
 ├── data/
-│   ├── train.csv
-│   ├── test.csv
-|   ├── clean_train.csv
-│   └── clean_test.csv
+│   ├── raw/
+│   │   ├── train.csv
+│   │   └── test.csv
+│   │
+│   └── processed/
+│       ├── clean_train.csv
+│       ├── clean_test.csv
+│       └── decision_tree_submission.csv
 │
 ├── notebooks/
-│   └── decision_tree.ipynb
+│   ├── decision_tree.ipynb
+│   └── knn.ipynb
 │
-├── submissions/
-│   └── decision_tree_submission.csv
+├── src/
+│   ├── data/
+│   │   ├── load_data.py
+│   │   └── preprocess.py
+│   │
+│   └── models/
+│       ├── train_decision_tree.py
+│       └── evaluate_model.py
 │
-├── README.md
-└── requirements.txt
+├── main.py
+├── requirements.txt
+└── README.md
 ```
 
 ## How to Run the Project
