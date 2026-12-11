@@ -121,7 +121,7 @@ Customer-Churn-Prediction/
 │   └── knn.ipynb
 │
 ├── src/
-|      ├── __init__.py
+|   ├── __init__.py
 │   ├── data/
 |   |   ├── __init__.py
 │   │   ├── load_data.py
