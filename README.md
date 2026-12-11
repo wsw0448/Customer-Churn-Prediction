@@ -109,7 +109,8 @@ Customer-Churn-Prediction/
 ├── data/
 │   ├── train.csv
 │   ├── test.csv
-│   └── sample_submission.csv
+|   ├── clean_train.csv
+│   └── clean_test.csv
 │
 ├── notebooks/
 │   └── decision_tree.ipynb
