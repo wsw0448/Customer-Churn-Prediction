@@ -1,17 +1,22 @@
-from src.data.load_data import load_data
-from src.data.preprocess import preprocess_data
-from src.models.train_decision_tree import (
-    tune_decision_tree,
-    train_final_model
-)
-from src.models.evaluate_model import evaluate_model
+import os
+import pandas as pd
 
 from sklearn.model_selection import train_test_split
 
-import pandas as pd
+from src.data.load_data import load_data
+from src.data.preprocess import preprocess_data
+
+from src.models.train_decision_tree import (
+    train_baseline_model,
+    tune_decision_tree,
+    train_final_model
+)
+
+from src.models.evaluate_model import evaluate_model
 
 
 def main():
+
     # 1. Load datasets
     train, test = load_data(
         "data/raw/train.csv",
@@ -19,23 +24,38 @@ def main():
     )
 
     # 2. Preprocess datasets
-    train = preprocess_data(train)
-    test = preprocess_data(test)
+    train_clean = preprocess_data(train)
+    test_clean = preprocess_data(test)
 
-    # 3. Separate features and target
-    drop_cols = ["CustomerID", "Churn", "Customer Status"]
+    # 3. Save cleaned datasets
+    os.makedirs("data/processed", exist_ok=True)
 
-    X = train.drop(columns=drop_cols, errors="ignore")
-    y = train["Churn"]
+    train_clean.to_csv(
+        "data/processed/cleaned_train.csv",
+        index=False
+    )
 
-    X_test = test.drop(
+    test_clean.to_csv(
+        "data/processed/cleaned_test.csv",
+        index=False
+    )
+
+    # 4. Separate features and target
+    X = train_clean.drop(
+        columns=["Churn", "CustomerID", "Customer Status"],
+        errors="ignore"
+    )
+
+    y = train_clean["Churn"]
+
+    X_test = test_clean.drop(
         columns=["CustomerID", "Customer Status"],
         errors="ignore"
     )
 
     X_test = X_test[X.columns]
 
-    # 4. Split data for evaluation
+    # 5. Split training and validation data
     X_train, X_valid, y_train, y_valid = train_test_split(
         X,
         y,
@@ -44,23 +64,29 @@ def main():
         stratify=y
     )
 
-    # 5. Tune hyperparameters
+    # 6. Train baseline model
+    baseline_model = train_baseline_model(X_train, y_train)
+
+    # 7. Evaluate baseline model
+    evaluate_model(
+        baseline_model,
+        X_valid,
+        y_valid
+    )
+
+    # 8. Tune hyperparameters
     results_df = tune_decision_tree(X, y)
 
-    # 6. Evaluate a model using the selected parameters
-    model = train_final_model(X_train, y_train)
-    evaluate_model(model, X_valid, y_valid)
-
-    # 7. Train final model using all training data
+    # 9. Train final model using all training data
     final_model = train_final_model(X, y)
 
-    # 8. Predict test data
-    predictions = final_model.predict_proba(X_test)[:, 1]
+    # 10. Generate test predictions
+    test_predictions = final_model.predict_proba(X_test)[:, 1]
 
-    # 9. Create submission
+    # 11. Create submission
     submission = pd.DataFrame({
         "CustomerID": test["CustomerID"],
-        "Churn": predictions
+        "Churn": test_predictions
     })
 
     submission.to_csv(
@@ -68,7 +94,12 @@ def main():
         index=False
     )
 
-    print("Submission saved successfully!")
+    print("\nSubmission saved successfully!")
+    print("Submission shape:", submission.shape)
+    print(submission.head())
+
+    print("\nPrediction statistics:")
+    print(submission["Churn"].describe())
 
 
 if __name__ == "__main__":
