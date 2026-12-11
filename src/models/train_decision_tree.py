@@ -126,25 +126,71 @@ def tune_decision_tree(X, y):
     return results_df
 
 
-def train_final_model(X, y):
+
+def train_final_model(X, y, results_df):
     """
-    Train the final Decision Tree model
-    using the selected hyperparameters.
+    Train the final Decision Tree model using the
+    hyperparameters with the highest validation ROC-AUC.
+
+    Parameters
+    ----------
+    X : pandas.DataFrame
+        Full training feature dataset.
+
+    y : pandas.Series
+        Training target variable.
+
+    results_df : pandas.DataFrame
+        Hyperparameter tuning results containing
+        max_depth, min_samples_split, min_samples_leaf,
+        and ROC_AUC.
+
+    Returns
+    -------
+    model : sklearn.pipeline.Pipeline
+        Final trained Decision Tree pipeline.
     """
 
+    # Select the hyperparameter combination with the highest ROC-AUC
+    best_params = results_df.loc[
+        results_df["ROC_AUC"].idxmax()
+    ]
+
+    max_depth = best_params["max_depth"]
+    min_samples_split = int(best_params["min_samples_split"])
+    min_samples_leaf = int(best_params["min_samples_leaf"])
+
+    # Convert NaN back to None (unlimited depth)
+    if pd.isna(max_depth):
+        max_depth = None
+    else:
+        max_depth = int(max_depth)
+
+    print("\nBest hyperparameters selected:")
+    print(f"ROC-AUC: {best_params['ROC_AUC']:.5f}")
+    print(f"max_depth: {max_depth}")
+    print(f"min_samples_split: {min_samples_split}")
+    print(f"min_samples_leaf: {min_samples_leaf}")
+
+    # Create preprocessing pipeline
     preprocessor = create_preprocessor(X)
 
+    # Build final model using the best hyperparameters
     model = Pipeline([
         ("preprocessor", preprocessor),
         ("classifier", DecisionTreeClassifier(
             criterion="gini",
-            max_depth=15,
-            min_samples_split=10,
-            min_samples_leaf=13,
+            max_depth=max_depth,
+            min_samples_split=min_samples_split,
+            min_samples_leaf=min_samples_leaf,
             random_state=42
         ))
     ])
 
+    # Train using the entire training dataset
     model.fit(X, y)
+
+    return model
+
 
     return model
