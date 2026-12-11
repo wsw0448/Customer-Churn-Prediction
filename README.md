@@ -121,30 +121,112 @@ Customer-Churn-Prediction/
 └── requirements.txt
 ```
 
-## How to Run
+## How to Run the Project
 
-1. Clone the repository:
+This project can be executed in two ways: using Ubuntu Terminal or JupyterLab.
+
+### 1. Running with Ubuntu
+
+**Step 1: Clone the repository**
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/USERNAME/Customer-Churn-Prediction.git
 cd Customer-Churn-Prediction
 ```
 
-2. Install the required dependencies:
+Replace `USERNAME` with your GitHub username.
+
+**Step 2: Create and activate a virtual environment**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**Step 3: Install dependencies**
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Place the dataset files in the `data/` directory.
+**Step 4: Run the project**
 
-4. Open the Jupyter Notebook:
+```bash
+python -u main.py
+```
+
+The script automatically performs the following steps:
+
+1. Loads the training and testing datasets.
+2. Preprocesses the data.
+3. Saves the processed datasets.
+4. Prepares features for model training.
+5. Splits the training data into training and validation sets.
+6. Trains and evaluates a baseline Decision Tree model.
+7. Performs hyperparameter tuning.
+8. Trains the final Decision Tree model.
+9. Generates predictions for the test dataset.
+10. Saves the final submission file.
+
+The output files are saved in:
+
+```text
+data/processed/
+├── cleaned_train.csv
+├── cleaned_test.csv
+└── decision_tree_submission.csv
+```
+
+### 2. Running with JupyterLab
+
+JupyterLab allows you to execute the notebooks interactively and explore the data analysis and modeling process step by step.
+
+**Step 1: Clone the repository**
+
+```bash
+git clone https://github.com/USERNAME/Customer-Churn-Prediction.git
+cd Customer-Churn-Prediction
+```
+
+**Step 2: Create and activate a virtual environment**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**Step 3: Install dependencies**
+
+```bash
+pip install -r requirements.txt
+```
+
+**Step 4: Start JupyterLab**
 
 ```bash
 jupyter lab
 ```
 
-5. Open and execute `decision_tree.ipynb` to reproduce the preprocessing, model training, evaluation, and prediction steps.
+JupyterLab will open in your web browser.
+
+**Step 5: Open a notebook**
+
+Navigate to the `notebooks/` directory and open the notebook you want to run:
+
+- `decision_tree.ipynb` – Decision Tree model development and evaluation.
+- `knn.ipynb` – K-Nearest Neighbors model development and evaluation.
+
+Run the notebook cells sequentially from top to bottom.
+
+**Note:** Make sure the required datasets are available in the `data/raw/` directory before running the notebooks.
+
+### Requirements
+
+- Python 3.10 or later
+- Ubuntu or another compatible operating system
+- Required Python packages listed in `requirements.txt`
+- Training and testing datasets (`train.csv` and `test.csv`)
+
 
 ## Future Improvements
 
