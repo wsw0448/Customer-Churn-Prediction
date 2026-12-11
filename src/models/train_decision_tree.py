@@ -191,6 +191,3 @@ def train_final_model(X, y, results_df):
     model.fit(X, y)
 
     return model
-
-
-    return model
