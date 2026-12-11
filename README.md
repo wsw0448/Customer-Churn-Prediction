@@ -146,11 +146,9 @@ This project can be executed in two ways: using Ubuntu Terminal or JupyterLab.
 **Step 1: Clone the repository**
 
 ```bash
-git clone https://github.com/USERNAME/Customer-Churn-Prediction.git
+git clone https://github.com/wsw0448/Customer-Churn-Prediction.git
 cd Customer-Churn-Prediction
 ```
-
-Replace `USERNAME` with your GitHub username.
 
 **Step 2: Create and activate a virtual environment**
 
